@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget. Tapping anywhere fires a one-off refresh (wired in
+     BatteryWidgetProvider). Light theme only.
+
+     Four pre-tinted progress bars (red/green/teal/grey) stacked in the same
+     slot; the provider shows exactly one and hides the rest. This is the only
+     RemoteViews-safe way to recolour a ProgressBar across API 26-35 — the
+     runtime tint setters aren't remotable before API 31. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="12dp"
+    android:gravity="center_vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="MiFi"
+            android:textColor="#FF5B6B65"
+            android:textSize="12sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/widget_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="—"
+            android:textColor="#FF5B6B65"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_percent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="—"
+        android:textColor="#FF14231D"
+        android:textSize="34sp"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false" />
+
+    <!-- Progress-bar slot: four variants, only one visible at a time. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp">
+
+        <ProgressBar
+            android:id="@+id/bar_teal"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="#FF1E6F5C"
+            android:progressBackgroundTint="#FFE6EBE9" />
+
+        <ProgressBar
+            android:id="@+id/bar_green"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="#FF1E8E3E"
+            android:progressBackgroundTint="#FFE6EBE9"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/bar_red"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="#FFD93025"
+            android:progressBackgroundTint="#FFE6EBE9"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/bar_grey"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:max="100"
+            android:progress="0"
+            android:progressTint="#FF9AA7A1"
+            android:progressBackgroundTint="#FFE6EBE9"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/widget_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text=""
+        android:textColor="#FF8A9690"
+        android:textSize="11sp" />
+</LinearLayout>
