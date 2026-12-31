@@ -15,7 +15,14 @@ own device, not for the Play Store.
   "Charging"/"Not charging", and the time of the last reading. Tap to refresh.
   If the MiFi is unreachable it keeps the last reading + time and shows
   "MiFi not reachable".
-- **App screen**: the same reading, polled every 5 s while the screen is open.
+- **App — Now tab**: a live battery readout (state-coloured), polled every 5 s
+  while the screen is open.
+- **App — History tab**: every reading is logged to a local SQLite history
+  (foreground polls *and* the 15-min background checks). Shows a battery-over-time
+  chart (6h / 24h / 7d), a drain/charge rate, min–max range, sample counts, and a
+  **runtime forecast**: a linear fit of the recent trend gives "≈ X left" (or
+  "≈ X to full" when charging), drawn as a dotted projection to 0%/100% on the
+  chart, with an honest confidence label. History is kept ~30 days, then pruned.
 - **Notifications**:
   - *Low* — at or below 20% and not charging. Fires once per discharge;
     re-arms when it charges or rises above 25%.
@@ -44,8 +51,13 @@ lib/src/alerts.dart           low/full alert state machine
 lib/src/mifi_client.dart      calls native Wi-Fi-bound fetch
 lib/src/store.dart            persistence (shared with the widget)
 lib/src/notifications.dart    channel + low/full notifications
-lib/src/refresh_service.dart  one foreground refresh cycle
-lib/main.dart                 live screen (5 s poll), schedules the bg job
+lib/src/refresh_service.dart  one foreground refresh cycle (+ logs the reading)
+lib/src/reading_log.dart      SQLite history of every reading (shared w/ native)
+lib/src/forecast.dart         runtime forecast (linear fit of recent trend)
+lib/src/ui/                   theme, Now screen, History/dashboard screen, charts
+lib/main.dart                 nav shell (Now / History), schedules the bg job
+
+android/.../RefreshLog.kt     native worker logs to the SAME SQLite file
 
 android/app/src/main/kotlin/com/feranmi/mifi_battery/
   MifiLogic.kt            Kotlin mirror of parse + alerts (+ thresholds)
@@ -133,9 +145,10 @@ step.)
 ## Tests
 
 ```bash
-flutter test                                  # Dart: parsing + alert logic
-cd android && ./gradlew :app:testDebugUnitTest # Kotlin: same, for the bg path
+flutter test                                  # Dart: parsing + alerts + forecast
+cd android && ./gradlew :app:testDebugUnitTest # Kotlin: parsing + alerts (bg path)
 ```
 
-Coverage: parsing (normal, charging, HTML/garbage, out-of-range) and the alert
-logic (fires once, re-arms, ignores failed/stale reads).
+Coverage: parsing (normal, charging, HTML/garbage, out-of-range), the alert
+logic (fires once, re-arms, ignores failed/stale reads), and the forecaster
+(rate fit, time-to-empty/full, segment isolation, ignores unreachable gaps).

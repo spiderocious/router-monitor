@@ -28,6 +28,8 @@ class RefreshWorker(context: Context, params: WorkerParameters) :
             MifiFetcher.fetch(ctx, MifiConfig.statusUrl(now), MifiConfig.FETCH_TIMEOUT_MS)
         } catch (e: Exception) {
             store.markUnreachable()
+            // Log the gap so the history/forecast sees the outage.
+            RefreshLog.log(ctx, now, store.percent(), store.charging(), reachable = false)
             BatteryWidgetProvider.refreshAll(ctx)
             // Transient (Wi-Fi off, timeout) — let WorkManager keep its cadence.
             return Result.success()
@@ -38,11 +40,13 @@ class RefreshWorker(context: Context, params: WorkerParameters) :
         } catch (e: StatusParseException) {
             // Reachable but unusable response: treat like unreachable, no alerts.
             store.markUnreachable()
+            RefreshLog.log(ctx, now, store.percent(), store.charging(), reachable = false)
             BatteryWidgetProvider.refreshAll(ctx)
             return Result.success()
         }
 
         store.saveReading(status, now)
+        RefreshLog.log(ctx, now, status.percent, status.charging, reachable = true)
 
         val state = store.loadAlertState()
         val decision = AlertEvaluator.evaluate(status, state)
