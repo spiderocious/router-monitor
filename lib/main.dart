@@ -5,6 +5,7 @@ import 'package:home_widget/home_widget.dart';
 import 'src/notifications.dart';
 import 'src/reading_log.dart';
 import 'src/ui/dashboard_screen.dart';
+import 'src/ui/logs_screen.dart';
 import 'src/ui/now_screen.dart';
 import 'src/ui/theme.dart';
 
@@ -48,13 +49,14 @@ class RootShell extends StatefulWidget {
 
 class _RootShellState extends State<RootShell> {
   int _index = 0;
-  final _pages = const [NowScreen(), DashboardScreen()];
+  final _pages = const [NowScreen(), DashboardScreen(), LogsScreen()];
+  static const _titles = ['Now', 'History', 'Logs'];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_index == 0 ? 'Now' : 'History',
+        title: Text(_titles[_index],
             style:
                 const TextStyle(fontWeight: FontWeight.w700, fontSize: 20)),
       ),
@@ -77,6 +79,12 @@ class _RootShellState extends State<RootShell> {
             selectedIcon:
                 Icon(Icons.show_chart_rounded, color: AppColors.teal),
             label: 'History',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.table_rows_outlined),
+            selectedIcon:
+                Icon(Icons.table_rows_rounded, color: AppColors.teal),
+            label: 'Logs',
           ),
         ],
       ),

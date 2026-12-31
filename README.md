@@ -11,10 +11,10 @@ own device, not for the Play Store.
 
 ## What it does
 
-- **Widget** (resizable, readable at 2×2): percentage, progress bar,
-  "Charging"/"Not charging", and the time of the last reading. Tap to refresh.
-  If the MiFi is unreachable it keeps the last reading + time and shows
-  "MiFi not reachable".
+- **Widget** (compact, resizable, good at 2×1): percentage, state, a thin
+  state-coloured bar, and the time of the last reading. **Tap the body to open
+  the app**; the small refresh chip refreshes in place. If the MiFi is
+  unreachable it keeps the last reading + time and shows "not reachable".
 - **App — Now tab**: a live battery readout (state-coloured), polled every 5 s
   while the screen is open.
 - **App — History tab**: every reading is logged to a local SQLite history
@@ -23,6 +23,14 @@ own device, not for the Play Store.
   **runtime forecast**: a linear fit of the recent trend gives "≈ X left" (or
   "≈ X to full" when charging), drawn as a dotted projection to 0%/100% on the
   chart, with an honest confidence label. History is kept ~30 days, then pruned.
+- **App — Logs tab**: the raw readings as a table (date, %, status) with a
+  **View** button per row (a bottom sheet showing the exact timestamp, fields,
+  and the delta from the previous reading). A **text filter** matches date or
+  percentage; a **"Unique % only"** checkbox collapses consecutive same-%
+  readings to the first of each run (so a flat stretch shows one row, but the
+  same % reached again later still appears). **Export** copies the currently
+  shown rows to the clipboard as CSV (filtered set if a filter/toggle is on,
+  otherwise everything).
 - **Notifications**:
   - *Low* — at or below 20% and not charging. Fires once per discharge;
     re-arms when it charges or rises above 25%.

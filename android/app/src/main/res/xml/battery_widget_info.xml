@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Resizable home-screen widget. minWidth/Height ~ 2x2 cells (110dp),
-     resizable in both directions. -->
+<!-- Compact home-screen widget, defaults to a small 2x1 cell, still resizable. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
-    android:minHeight="110dp"
+    android:minHeight="40dp"
     android:minResizeWidth="110dp"
-    android:minResizeHeight="70dp"
+    android:minResizeHeight="40dp"
     android:targetCellWidth="2"
-    android:targetCellHeight="2"
+    android:targetCellHeight="1"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/battery_widget"
     android:previewLayout="@layout/battery_widget"

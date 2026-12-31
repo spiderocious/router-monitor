@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 String fmtClock(DateTime t) => DateFormat('HH:mm:ss').format(t);
 String fmtDayTime(DateTime t) => DateFormat('d MMM, HH:mm').format(t);
+String fmtFull(DateTime t) => DateFormat('d MMM yyyy, HH:mm:ss').format(t);
 
 /// "2h 15m", "45m", "3d 4h" — compact and honest.
 String fmtDuration(Duration d) {

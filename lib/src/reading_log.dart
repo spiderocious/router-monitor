@@ -120,6 +120,13 @@ class ReadingLog {
     return m == null ? null : DateTime.fromMillisecondsSinceEpoch(m);
   }
 
+  /// All readings, newest first, capped at [limit] (for the Logs table).
+  Future<List<Reading>> all({int limit = 5000}) async {
+    final db = await _database;
+    final rows = await db.query(table, orderBy: 'ts DESC', limit: limit);
+    return rows.map(Reading.fromRow).toList();
+  }
+
   /// Drop rows older than the retention window.
   Future<void> prune() async {
     final db = await _database;

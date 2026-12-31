@@ -15,9 +15,9 @@ import java.util.Locale
 /**
  * The home-screen widget. Renders the last reading from the shared store:
  * percentage, progress bar (coloured by state), "Charging"/"Not charging",
- * and the time of the last reading. Tapping anywhere launches a one-off
- * refresh via WorkManager. When the MiFi is unreachable it keeps the last
- * reading + time and shows "not reachable".
+ * and the time of the last reading. Tapping the body OPENS THE APP; the small
+ * refresh chip refreshes in place via WorkManager. When the MiFi is
+ * unreachable it keeps the last reading + time and shows "not reachable".
  *
  * The periodic refresh is NOT scheduled/cancelled here — it's owned by
  * RefreshScheduler and driven from the app + boot, so alerts work with no
@@ -73,9 +73,10 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         // before API 31, so we toggle pre-tinted bars instead.)
         val activeBar = when {
             !reachable -> R.id.bar_grey
-            percent <= MifiConfig.LOW_THRESHOLD && !charging -> R.id.bar_red
-            charging -> R.id.bar_green
-            else -> R.id.bar_teal
+            charging -> R.id.bar_teal
+            percent <= MifiConfig.LOW_THRESHOLD -> R.id.bar_red
+            percent <= 40 -> R.id.bar_amber
+            else -> R.id.bar_green
         }
         val value = if (hasReading) percent else 0
         for (barId in BAR_IDS) {
@@ -97,8 +98,9 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         }
         views.setTextViewText(R.id.widget_time, timeText)
 
-        // Tap anywhere -> refresh.
-        views.setOnClickPendingIntent(R.id.widget_root, refreshPendingIntent(context))
+        // Body tap -> open the app. Refresh chip -> in-place refresh.
+        views.setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context))
+        views.setOnClickPendingIntent(R.id.widget_refresh, refreshPendingIntent(context))
 
         mgr.updateAppWidget(id, views)
     }
@@ -106,6 +108,17 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     private fun formatTime(millis: Long): String {
         if (millis <= 0L) return ""
         return SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(millis))
+    }
+
+    private fun openAppPendingIntent(context: Context): PendingIntent {
+        val launch = context.packageManager
+            .getLaunchIntentForPackage(context.packageName)
+            ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            ?: Intent(context, MainActivity::class.java)
+        return PendingIntent.getActivity(
+            context, 1, launch,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     private fun refreshPendingIntent(context: Context): PendingIntent {
@@ -122,7 +135,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.feranmi.mifi_battery.ACTION_WIDGET_REFRESH"
 
         private val BAR_IDS = intArrayOf(
-            R.id.bar_teal, R.id.bar_green, R.id.bar_red, R.id.bar_grey,
+            R.id.bar_teal, R.id.bar_green, R.id.bar_amber, R.id.bar_red, R.id.bar_grey,
         )
 
         /** Re-render every instance of this widget from the current store. */
